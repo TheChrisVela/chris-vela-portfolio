@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Astro build output
+dist/
+.output/
+.astro/
+
+# Playwright & Vitest artifacts
+playwright-report/
+test-results/
+blob-report/
+coverage/
+
+# Environment & local overrides
+.env
+.env.*
+!.env.example
+*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db

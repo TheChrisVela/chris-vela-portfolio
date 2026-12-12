@@ -1,0 +1,53 @@
+{
+  "fullName": "Chris Vela",
+  "catalogName": "VELA, CHRIS.",
+  "headline": "Staff Software Engineer // Client Platforms, Enterprise SDKs & AI-Native Delivery",
+  "location": "Baltimore, MD · Open to Remote",
+  "experienceYears": "12+ Years",
+  "callNumber": "CAT 2026.12.12 .VELA",
+  "updatedDate": "2026-12-12",
+  "summary": "Staff Software Engineer turning slow mobile platforms, onboarding bottlenecks, and manual release gates into tight deterministic engineering loops. Leading platform architecture, Linux VDI dev environments, and Spec-Driven AI delivery across ~30 teams at T. Rowe Price; previously first external engineer at TalkMachine and partner checkout SDK tech lead at PayPal.",
+  "writingNote": "Human words. AI helps me code (and draft ADRs/TDRs).",
+  "links": {
+    "email": "thechrisvela@gmail.com",
+    "github": "https://github.com/TheChrisVela",
+    "linkedin": "https://www.linkedin.com/in/thechrisvela/",
+    "resumePdfPath": "/resume.pdf"
+  },
+  "keyImpact": [
+    "4–6 wks → 1 wk offshore onboarding via Linux VDIs (~75% faster)",
+    "4–6 wks → 2 wk release train across 300K+ installs (99.9%+ crash-free)",
+    "30% → 60% mobile checkout conversion for PayPal & Venmo partner SDKs",
+    "1-month scope → 1-week native Android audio MVP sprint at TalkMachine"
+  ],
+  "experienceHighlights": [
+    {
+      "company": "T. Rowe Price",
+      "role": "Staff Mobile Software Engineer",
+      "period": "Apr 2026–Present"
+    },
+    {
+      "company": "TalkMachine",
+      "role": "Staff / Founding Mobile Engineer",
+      "period": "Oct 2024–Apr 2026"
+    },
+    {
+      "company": "PayPal",
+      "role": "Senior Software Engineer (Partner SDKs)",
+      "period": "Aug 2020–Oct 2024"
+    },
+    {
+      "company": "Meta via CodePath",
+      "role": "Lead Android Instructor (85 Interns)",
+      "period": "Apr 2022–Aug 2022"
+    }
+  ],
+  "capabilities": [
+    "Kotlin, Jetpack Compose & Android Platform",
+    "MVI / UDF & Mobile Design Systems",
+    "Enterprise CI/CD, Linux VDI & Cycle-Time Diagnostics",
+    "Partner Native SDKs (PayPal, Venmo, GraphQL)",
+    "Low-Latency Audio, WebSockets & Real-Time AI",
+    "Spec-Driven AI Delivery & Inner-Sourcing"
+  ]
+}

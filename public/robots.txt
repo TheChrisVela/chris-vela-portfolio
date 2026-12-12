@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /spike/
+Disallow: /spikes
+
+Sitemap: https://thechrisvela.github.io/chris-vela-portfolio/sitemap-index.xml

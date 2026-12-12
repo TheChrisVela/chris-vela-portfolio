@@ -1,0 +1,135 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { parseCallNumber } from '../lib/callNumber';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  profile: CollectionEntry<'profile'>['data'];
+}
+
+const { profile } = Astro.props;
+const meta = parseCallNumber(profile.callNumber);
+---
+
+<article
+  id={meta.anchorId}
+  data-testid="catalog-card"
+  class="paper-sheet relative overflow-hidden rounded-lg border-t-4 border-t-[var(--accent-ochre)] px-4 py-3 sm:px-6 sm:py-4"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+    <a
+      href={`#${meta.anchorId}`}
+      title={meta.tooltip}
+      class="font-mono-call font-semibold tracking-wide text-[var(--accent-night)] underline-offset-4 hover:underline"
+    >
+      <time datetime={meta.isoDate} data-unix-epoch={meta.unixEpoch}>
+        {meta.callNumber}
+      </time>
+    </a>
+    <span class="font-mono-call text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+      Drawer 01 // Active · Resume Readable
+    </span>
+  </div>
+
+  <div class="catalog-rule-double my-1.5 sm:my-2" aria-hidden="true"></div>
+
+  <header class="flex flex-col gap-0.5">
+    <h1 class="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+      {profile.catalogName}
+    </h1>
+    <p class="text-[13px] font-semibold leading-snug text-[var(--accent-terracotta-strong)] sm:text-base">
+      {profile.headline}
+    </p>
+  </header>
+
+  <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-y border-[var(--border-hairline)] py-1.5 text-xs sm:mt-2.5 sm:grid-cols-12 sm:gap-x-4 sm:py-2">
+    <div class="col-span-1 sm:col-span-4">
+      <dt class="font-mono-call text-[10px] uppercase tracking-wider text-[var(--ink-muted)] sm:text-[11px]">Location</dt>
+      <dd class="font-medium text-[var(--ink-primary)]">{profile.location}</dd>
+    </div>
+    <div class="col-span-1 sm:col-span-2">
+      <dt class="font-mono-call text-[10px] uppercase tracking-wider text-[var(--ink-muted)] sm:text-[11px]">Exp</dt>
+      <dd class="font-medium text-[var(--ink-primary)]">{profile.experienceYears}</dd>
+    </div>
+    <div class="col-span-2 sm:col-span-6">
+      <dt class="font-mono-call text-[10px] uppercase tracking-wider text-[var(--ink-muted)] sm:text-[11px]">Direct Links</dt>
+      <dd class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-call text-[11px] sm:gap-x-3 sm:text-xs">
+        <a href={`mailto:${profile.links.email}`} class="font-medium text-[var(--accent-night)] underline underline-offset-2">
+          {profile.links.email}
+        </a>
+        <a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--accent-night)] underline underline-offset-2">
+          GitHub
+        </a>
+        <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--accent-night)] underline underline-offset-2">
+          LinkedIn
+        </a>
+        <a href={withBase(profile.links.resumePdfPath)} class="font-semibold text-[var(--accent-terracotta-strong)] underline underline-offset-2">
+          Resume PDF
+        </a>
+      </dd>
+    </div>
+  </dl>
+
+  <p class="mt-2 text-[13px] leading-[1.35] text-[var(--ink-primary)] sm:mt-2.5 sm:text-sm sm:leading-snug">
+    {profile.summary}
+  </p>
+
+  <div class="mt-2.5 grid grid-cols-1 gap-2.5 border-t border-[var(--border-hairline)] pt-2 sm:mt-3 sm:pt-2.5 md:grid-cols-3 md:gap-4">
+    <section aria-labelledby="catalog-impact-heading">
+      <h2 id="catalog-impact-heading" class="font-mono-call text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+        Key Impact
+      </h2>
+      <ul role="list" class="mt-1.5 space-y-1 text-xs leading-snug text-[var(--ink-primary)]">
+        {
+          profile.keyImpact.map((item) => (
+            <li class="flex items-start gap-1.5">
+              <span aria-hidden="true" class="font-mono-call font-bold text-[var(--accent-terracotta-strong)]">—</span>
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="catalog-experience-heading">
+      <h2 id="catalog-experience-heading" class="font-mono-call text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+        Experience
+      </h2>
+      <ul role="list" class="mt-1.5 space-y-1 text-xs leading-snug text-[var(--ink-primary)]">
+        {
+          profile.experienceHighlights.map((exp) => (
+            <li class="flex items-start gap-1.5">
+              <span aria-hidden="true" class="font-mono-call font-bold text-[var(--accent-forest)]">›</span>
+              <span>
+                <strong class="font-semibold">{exp.company}</strong> · {exp.role}{' '}
+                <span class="whitespace-nowrap font-mono-call text-[11px] text-[var(--ink-muted)]">({exp.period})</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="catalog-capabilities-heading">
+      <h2 id="catalog-capabilities-heading" class="font-mono-call text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+        Capabilities
+      </h2>
+      <ul role="list" class="mt-1.5 flex flex-wrap gap-1.5">
+        {
+          profile.capabilities.map((cap) => (
+            <li class="rounded border border-[var(--border-hairline)] bg-[var(--surface-cardstock)] px-2 py-0.5 text-xs font-medium text-[var(--ink-primary)]">
+              {cap}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="no-print mt-2.5 flex justify-center" aria-hidden="true">
+    <svg width="26" height="22" viewBox="0 0 26 22" fill="none">
+      <circle cx="13" cy="11" r="7.5" fill="#F6F2E8" stroke="#9B7524" stroke-width="2" />
+      <circle cx="13" cy="11" r="3" fill="#D49B2A" stroke="#1E2224" stroke-width="1.2" />
+    </svg>
+  </div>
+</article>

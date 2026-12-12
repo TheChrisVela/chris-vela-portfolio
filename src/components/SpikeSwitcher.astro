@@ -1,0 +1,77 @@
+---
+import { withBase } from '../lib/paths';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+
+const routes = [
+  {
+    href: withBase('/'),
+    rawPath: '/',
+    label: '00 · Static Catalog',
+    shortLabel: 'Baseline',
+  },
+  {
+    href: withBase('/spike/sticky-sheets'),
+    rawPath: '/spike/sticky-sheets',
+    label: 'Spike A · Sticky Sheets',
+    shortLabel: 'Sticky Sheets',
+  },
+  {
+    href: withBase('/spike/swiper-pack'),
+    rawPath: '/spike/swiper-pack',
+    label: 'Spike B · Booster Pack',
+    shortLabel: 'Booster Pack',
+  },
+  {
+    href: withBase('/spike/catalog-drawer'),
+    rawPath: '/spike/catalog-drawer',
+    label: 'Spike C · Catalog Drawer',
+    shortLabel: 'Catalog Drawer',
+  },
+];
+
+function isActive(rawPath: string): boolean {
+  const normalized = currentPath.replace(/\/$/, '') || '/';
+  const target = withBase(rawPath).replace(/\/$/, '') || '/';
+  return normalized === target;
+}
+---
+
+<nav
+  aria-label="Interaction spikes"
+  data-testid="spike-switcher"
+  class="no-print border-b border-[var(--border-hairline)] bg-[var(--bg-desk)]"
+>
+  <div class="mx-auto flex max-w-6xl flex-col gap-1 px-3 py-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5 sm:px-6 sm:py-1.5">
+    <span class="hidden font-mono-call text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] sm:inline">
+      Deck Mode:
+    </span>
+    <ul role="list" class="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
+      {
+        routes.map((route) => {
+          const active = isActive(route.rawPath);
+          return (
+            <li>
+              <a
+                href={route.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'flex min-h-[44px] sm:min-h-[30px] items-center justify-center rounded px-2 py-1 font-mono-call text-[11px] sm:text-xs font-medium no-underline transition-colors',
+                  active
+                    ? 'border border-[var(--ink-primary)] bg-[var(--accent-ochre)] text-[var(--ink-primary)] font-semibold'
+                    : 'border border-[var(--border-control)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-cardstock)]',
+                ]}
+              >
+                {route.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</nav>

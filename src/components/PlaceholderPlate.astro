@@ -1,0 +1,90 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  callNumber: string;
+  isPlaceholder: boolean;
+  artistName: string;
+  artistUrl?: string;
+  caption?: string;
+}
+
+const {
+  src,
+  alt,
+  callNumber,
+  isPlaceholder,
+  artistName,
+  artistUrl,
+  caption,
+} = Astro.props;
+---
+
+<figure class="placeholder-plate mt-3">
+  <div class="relative aspect-[16/9] w-full overflow-hidden rounded border border-[var(--border-control)] bg-[var(--surface-cardstock)]">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 800 450"
+      class="absolute inset-0 h-full w-full text-[var(--ink-muted)]"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <rect x="0" y="0" width="800" height="450" fill="#EFE8D8" />
+      <rect x="20" y="20" width="760" height="410" fill="none" stroke="#CFC6B4" stroke-width="2" />
+      <line x1="20" y1="78" x2="780" y2="78" stroke="#C44B2C" stroke-width="2" />
+      <line x1="20" y1="372" x2="780" y2="372" stroke="#CFC6B4" stroke-width="1.5" />
+      <path d="M260 295 L350 185 L430 265 L505 205 L560 295 Z" fill="none" stroke="#3E5C38" stroke-width="3" />
+      <circle cx="520" cy="145" r="24" fill="#D49B2A" fill-opacity="0.35" stroke="#1E2224" stroke-width="2" />
+      <text x="36" y="56" font-family="monospace" font-size="18" fill="#1E2224">{callNumber}</text>
+      <text x="36" y="405" font-family="monospace" font-size="15" fill="#52585C">
+        {isPlaceholder ? 'NEUTRAL PLACEHOLDER PLATE // COMMISSION SLOT OPEN' : artistName}
+      </text>
+    </svg>
+
+    <img
+      src={src}
+      alt={alt}
+      width="800"
+      height="450"
+      loading="lazy"
+      decoding="async"
+      data-placeholder-img
+      class="relative z-10 h-full w-full object-cover"
+    />
+  </div>
+
+  <figcaption class="mt-1.5 flex flex-wrap items-center justify-between gap-2 font-mono-call text-[11px] text-[var(--ink-muted)]">
+    <span>
+      {
+        isPlaceholder ? (
+          <span>{artistName}</span>
+        ) : (
+          <>
+            Guest Artwork:{' '}
+            {artistUrl ? (
+              <a href={artistUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--accent-night)] underline">
+                {artistName}
+              </a>
+            ) : (
+              <span>{artistName}</span>
+            )}
+          </>
+        )
+      }
+    </span>
+    {caption && <span>{caption}</span>}
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('img[data-placeholder-img]').forEach((img) => {
+    const hideBroken = () => {
+      img.style.opacity = '0';
+      img.style.pointerEvents = 'none';
+    };
+    if (img.complete && img.naturalWidth === 0) {
+      hideBroken();
+    } else {
+      img.addEventListener('error', hideBroken, { once: true });
+    }
+  });
+</script>

@@ -1,121 +1,64 @@
 ---
 import '../styles/global.css';
-import { getEntry } from 'astro:content';
-import { withBase } from '../lib/paths';
 
 interface Props {
   title?: string;
   description?: string;
-  noindex?: boolean;
-  canonicalPath?: string;
 }
-
-const profileEntry = await getEntry('profile', 'chris-vela');
-if (!profileEntry) {
-  throw new Error('Missing src/content/profile/chris-vela.json');
-}
-const profile = profileEntry.data;
 
 const {
-  title = `${profile.fullName} — Staff Software Engineer | Stacks & Loops`,
-  description = profile.summary,
-  noindex = false,
-  canonicalPath = '/',
+  title = 'Christopher Vela — Staff Forward Deployed & Client Platform Engineer',
+  description = 'Staff-level Forward Deployed & Client Platform Engineer with 10+ years of experience in mobile architecture, CI/CD, enterprise SDKs, and AI-native delivery.',
 } = Astro.props;
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://thechrisvela.github.io';
-const resolvedPath = withBase(canonicalPath);
-const canonicalUrl = new URL(resolvedPath, siteUrl).toString();
+const canonicalUrl = 'https://chris.vela.email/';
 
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: profile.fullName,
-  jobTitle: 'Staff Software Engineer',
-  description: profile.headline,
-  url: canonicalUrl,
-  email: `mailto:${profile.links.email}`,
-  sameAs: [profile.links.github, profile.links.linkedin],
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Baltimore',
-    addressRegion: 'MD',
-    addressCountry: 'US',
-  },
-  knowsAbout: profile.capabilities,
+  name: 'Christopher Vela',
+  jobTitle: 'Staff Forward Deployed & Client Platform Engineer',
+  url: 'https://chris.vela.email',
+  sameAs: [
+    'https://github.com/TheChrisVela',
+    'https://www.linkedin.com/in/thechrisvela/',
+  ],
 };
 ---
 
 <!doctype html>
-<html lang="en" data-theme="retro">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
 
     <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   </head>
-  <body class="antialiased selection:bg-[#D49B2A] selection:text-[#1E2224]">
-    <a href="#main-content" class="skip-link no-print">Skip to main content</a>
-
-    <slot name="switcher" />
-
-    <header class="no-print border-b border-[var(--border-hairline)] bg-[var(--surface-cardstock)]/95">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-3 py-1 sm:px-6 sm:py-2">
-        <a
-          href={withBase('/')}
-          class="font-display text-xs sm:text-sm font-bold tracking-tight text-[var(--ink-primary)] no-underline hover:underline"
-        >
-          CHRIS VELA <span class="font-mono-call font-normal text-[var(--ink-muted)]">// STACKS &amp; LOOPS</span>
-        </a>
-
-        <nav aria-label="Catalog sections">
-          <ul role="list" class="flex flex-wrap items-center gap-x-2.5 gap-y-0 font-mono-call text-[11px] sm:gap-x-4 sm:text-xs">
-            <li>
-              <a href="#section-catalog" class="inline-flex min-h-[36px] items-center px-0.5 text-[var(--accent-night)] underline-offset-4 hover:underline sm:min-h-0">
-                01 / Catalog
-              </a>
-            </li>
-            <li>
-              <a href="#section-loops" class="inline-flex min-h-[36px] items-center px-0.5 text-[var(--accent-night)] underline-offset-4 hover:underline sm:min-h-0">
-                02 / Loops
-              </a>
-            </li>
-            <li>
-              <a href="#section-stacks" class="inline-flex min-h-[36px] items-center px-0.5 text-[var(--accent-night)] underline-offset-4 hover:underline sm:min-h-0">
-                03 / Stacks
-              </a>
-            </li>
-            <li>
-              <a href="#section-record" class="inline-flex min-h-[36px] items-center px-0.5 text-[var(--accent-night)] underline-offset-4 hover:underline sm:min-h-0">
-                04 / Record
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main-content" tabindex="-1" class="mx-auto max-w-6xl px-3 py-2 sm:px-6 sm:py-4">
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <svg
+      class="chart-watermark"
+      aria-hidden="true"
+      viewBox="0 0 800 800"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle cx="400" cy="400" r="340" stroke="currentColor" stroke-width="0.75" stroke-dasharray="4 8" />
+      <circle cx="400" cy="400" r="220" stroke="currentColor" stroke-width="0.75" />
+      <line x1="400" y1="20" x2="400" y2="780" stroke="currentColor" stroke-width="0.5" />
+      <line x1="20" y1="400" x2="780" y2="400" stroke="currentColor" stroke-width="0.5" />
+    </svg>
+    <main id="main-content" class="page-shell">
       <slot />
     </main>
-
-    <footer class="no-print mt-12 border-t border-[var(--border-hairline)] bg-[var(--surface-cardstock)] py-6">
-      <div class="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:px-6">
-        <p class="font-mono-call">
-          CHRIS VELA · STACKS &amp; LOOPS CATALOG · {profile.callNumber}
-        </p>
-        <p>{profile.writingNote}</p>
-      </div>
-    </footer>
   </body>
 </html>

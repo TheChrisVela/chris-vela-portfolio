@@ -1,125 +1,182 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SpikeSwitcher from '../components/SpikeSwitcher.astro';
-import CatalogCard from '../components/CatalogCard.astro';
-import LoopCardContent from '../components/LoopCardContent.astro';
-import StacksDrawerContent from '../components/StacksDrawerContent.astro';
-import { parseCallNumber } from '../lib/callNumber';
-import { withBase } from '../lib/paths';
-
-const profileEntry = await getEntry('profile', 'chris-vela');
-if (!profileEntry) {
-  throw new Error('Missing src/content/profile/chris-vela.json');
-}
-const profile = profileEntry.data;
-
-const loopEntries = (await getCollection('loops')).sort(
-  (a, b) => a.data.order - b.data.order
-);
-const renderedLoops = await Promise.all(
-  loopEntries.map(async (entry) => {
-    const { Content } = await entry.render();
-    return { entry, Content };
-  })
-);
-
-const stacksEntries = (await getCollection('stacks')).sort(
-  (a, b) => a.data.order - b.data.order
-);
-const renderedStacks = await Promise.all(
-  stacksEntries.map(async (entry) => {
-    const { Content } = await entry.render();
-    return { entry, Content };
-  })
-);
-
-const recordMeta = parseCallNumber(`REC ${profile.updatedDate.replace(/-/g, '.')} .VELA`);
 ---
 
 <BaseLayout>
-  <SpikeSwitcher slot="switcher" currentPath="/" />
-
-  <section id="section-catalog" aria-label="Resume Catalog Card">
-    <CatalogCard profile={profile} />
-  </section>
-
-  <section id="section-loops" aria-labelledby="loops-section-heading" class="mt-10 space-y-5">
-    <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-hairline)] pb-2">
-      <div>
-        <p class="font-mono-call text-xs font-semibold uppercase tracking-wider text-[var(--accent-forest)]">
-          Drawer 02 // System Loops
-        </p>
-        <h2 id="loops-section-heading" class="mt-0.5 font-display text-2xl font-bold text-[var(--ink-primary)]">
-          Engineering Loop Compression Case Cards
-        </h2>
-      </div>
-      <span class="font-mono-call text-xs text-[var(--ink-muted)]">
-        {renderedLoops.length} CATALOGED LOOPS
-      </span>
+  <article class="resume-card" aria-labelledby="resume-name">
+    <div class="folio-strip">
+      <span>FOLIO 01 · CURRICULUM VITAE</span>
+      <span>UPDATED 2026-12 · BALTIMORE, MD (OPEN TO REMOTE)</span>
     </div>
 
-    <div class="space-y-5">
-      {
-        renderedLoops.map(({ entry, Content }) => (
-          <LoopCardContent entry={entry} Content={Content} />
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="section-stacks" aria-label="The Stacks Essays" class="mt-10">
-    <StacksDrawerContent posts={renderedStacks} />
-  </section>
-
-  <section id="section-record" aria-labelledby="record-section-heading" class="mt-10">
-    <article
-      id={recordMeta.anchorId}
-      data-testid="borrower-record"
-      class="paper-sheet rounded-lg border-l-4 border-l-[var(--accent-ochre)] p-5 sm:p-6"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <a
-          href={`#${recordMeta.anchorId}`}
-          title={recordMeta.tooltip}
-          class="font-mono-call text-xs font-semibold text-[var(--accent-night)] no-underline hover:underline"
-        >
-          <time datetime={recordMeta.isoDate} data-unix-epoch={recordMeta.unixEpoch}>
-            {recordMeta.callNumber}
-          </time>
-        </a>
-        <span class="font-mono-call text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-          Drawer 04 // Borrower Record &amp; Prototype Lab
-        </span>
-      </div>
-
-      <h2 id="record-section-heading" class="mt-2 font-display text-xl font-bold text-[var(--ink-primary)]">
-        Writing Philosophy &amp; Interaction Spike Scaffold
-      </h2>
-      <p class="mt-1.5 text-sm text-[var(--ink-primary)]">
-        {profile.writingNote} Every card across this static baseline and the upcoming interaction spikes shares one typed content layer and deterministic call-number index.
+    <header class="card-header">
+      <h1 id="resume-name">Christopher Vela</h1>
+      <p class="headline">
+        Staff Forward Deployed &amp; Client Platform Engineer | Mobile &amp; AI-Native Delivery
       </p>
+      <ul class="contact-links" aria-label="Contact and profile links">
+        <li>
+          <a class="contact-pill" href="mailto:thechrisvela@gmail.com">thechrisvela@gmail.com</a>
+        </li>
+        <li>
+          <a class="contact-pill" href="https://github.com/TheChrisVela" rel="noopener noreferrer">
+            github.com/TheChrisVela
+          </a>
+        </li>
+        <li>
+          <a
+            class="contact-pill"
+            href="https://www.linkedin.com/in/thechrisvela/"
+            rel="noopener noreferrer"
+          >
+            linkedin.com/in/thechrisvela
+          </a>
+        </li>
+        <li>
+          <a class="contact-pill" href="/resume.pdf">Resume PDF</a>
+        </li>
+      </ul>
+    </header>
 
-      <div class="no-print mt-4 flex flex-wrap gap-2">
-        <a
-          href={withBase('/spike/sticky-sheets')}
-          class="inline-flex min-h-[44px] items-center rounded bg-[var(--accent-terracotta-strong)] px-3.5 py-2 font-mono-call text-xs font-semibold text-[var(--surface-elevated)] no-underline hover:opacity-95"
-        >
-          Spike A · Sticky Sheets
-        </a>
-        <a
-          href={withBase('/spike/swiper-pack')}
-          class="inline-flex min-h-[44px] items-center rounded border border-[var(--border-control)] bg-[var(--surface-cardstock)] px-3.5 py-2 font-mono-call text-xs font-semibold text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-desk)]"
-        >
-          Spike B · Booster Pack
-        </a>
-        <a
-          href={withBase('/spike/catalog-drawer')}
-          class="inline-flex min-h-[44px] items-center rounded border border-[var(--border-control)] bg-[var(--surface-cardstock)] px-3.5 py-2 font-mono-call text-xs font-semibold text-[var(--ink-primary)] no-underline hover:bg-[var(--bg-desk)]"
-        >
-          Spike C · Catalog Drawer
-        </a>
+    <section class="card-section" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Executive Summary</h2>
+      <p class="summary-copy">
+        Staff-level Forward Deployed &amp; Client Platform Engineer with 10+ years of experience
+        embedding with founding and enterprise teams, standing up zero-to-one CI/CD and automated
+        testing infrastructure, modernizing legacy mobile architectures, and shipping high-impact
+        SDKs and AI-enabled products to millions of users.
+      </p>
+    </section>
+
+    <section class="card-section" aria-labelledby="impact-heading">
+      <h2 id="impact-heading">Selected Impact Highlights</h2>
+      <ul class="metrics-grid">
+        <li class="metric-item">
+          <span class="metric-value">4–6 wks → 1 wk</span>
+          <p class="metric-desc">
+            Offshore developer Time to First Commit via Linux VDI tooling (T. Rowe Price)
+          </p>
+        </li>
+        <li class="metric-item">
+          <span class="metric-value">4–6 wks → 2 wks</span>
+          <p class="metric-desc">
+            Release cadence acceleration with automated CI/CD across 300K+ installs &amp; ~99.9%+
+            crash-free sessions (T. Rowe Price)
+          </p>
+        </li>
+        <li class="metric-item">
+          <span class="metric-value">30% → 60%</span>
+          <p class="metric-desc">
+            Mobile checkout conversion rate doubled in 6 months; launched PayPal &amp; Venmo Native
+            SDKs with Uber, Instacart, and Under Armour (PayPal)
+          </p>
+        </li>
+        <li class="metric-item">
+          <span class="metric-value">1 mo → 1 wk</span>
+          <p class="metric-desc">
+            Low-level Android pause/resume audio MVP delivered in an AI-accelerated sprint, migrated
+            to Kotlin &amp; Jetpack Compose (TalkMachine)
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card-section" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      <div class="experience-list">
+        <div class="role-entry">
+          <div class="role-header">
+            <h3>
+              T. Rowe Price <span class="role-title">— Lead Android &amp; AI-Native Mobile Platform Engineer</span>
+            </h3>
+            <span class="role-meta">Apr 2026 – Present · Baltimore, MD</span>
+          </div>
+          <p class="role-body">
+            Built the team's first automated CI pipeline (15–20m runs enforcing Lint, SonarQube, R8,
+            80% coverage target), led MVVM-to-MVI/UDF + Spec-Driven Development enablement across
+            ~30 engineering teams, unblocked Plaid via upstream BFF inner-sourcing, and cut offshore
+            onboarding by ~75% via Linux VDIs.
+          </p>
+        </div>
+
+        <div class="role-entry">
+          <div class="role-header">
+            <h3>
+              Vela Apps LLC <span class="role-title">— Principal Mobile &amp; Platform Consultant</span>
+            </h3>
+            <span class="role-meta">2021 – Apr 2026 · Remote</span>
+          </div>
+          <p class="role-body">
+            Embedded with TalkMachine's founding team (including Citymapper's founder) to ship a
+            zero-to-one Android app with low-level audio APIs, WebSocket streaming, instant AI
+            translation, and native Kotlin/Jetpack Compose migration; modernized legacy Java
+            codebases for Fortune 500 hospitality clients.
+          </p>
+        </div>
+
+        <div class="role-entry">
+          <div class="role-header">
+            <h3>
+              PayPal <span class="role-title">— Senior / Tech Lead Software Engineer</span>
+            </h3>
+            <span class="role-meta">Aug 2020 – Oct 2024 · Remote</span>
+          </div>
+          <p class="role-body">
+            Partnered with Uber, Instacart, and Under Armour to launch PayPal &amp; Venmo Native
+            Checkout SDKs; led a client GraphQL SDK integration using Apollo in 1 month; doubled
+            checkout conversion (30% → 60%) and cut new-hire Time to First Commit to Day 1.
+          </p>
+        </div>
+
+        <div class="role-entry">
+          <div class="role-header">
+            <h3>
+              Meta (via CodePath) <span class="role-title">— Lead Android Instructor</span>
+            </h3>
+            <span class="role-meta">Apr 2022 – Aug 2022 · Menlo Park, CA</span>
+          </div>
+          <p class="role-body">
+            Directed 85 engineering interns and 5 teaching assistants at Meta University, owning
+            end-to-end Android curriculum and technical mentorship.
+          </p>
+        </div>
+
+        <div class="role-entry">
+          <div class="role-header">
+            <h3>Earlier Roles</h3>
+            <span class="role-meta">2014 – 2020</span>
+          </div>
+          <p class="role-body">
+            Senior Software Engineer at <strong>Leafly</strong> (2019–2020, 1M+ install Android app
+            &amp; Rails APIs), Android Engineer &amp; Educator at <strong>Big Nerd Ranch</strong>
+            (2018–2019, GE smart-device BLE/Wi-Fi integration &amp; <em>Big Nerd Ranch Guide</em>
+            contributor), Developer Advocate &amp; SDK Team Lead at <strong>Vonage</strong>
+            (2016–2018, Android/iOS/JS/Ruby/WebRTC SDKs), and Software Engineer at
+            <strong>Groupon / OrderUp</strong> (2014–2016, 1M+ install Android apps).
+          </p>
+        </div>
       </div>
-    </article>
-  </section>
+    </section>
+
+    <section class="card-section" aria-labelledby="capabilities-heading">
+      <h2 id="capabilities-heading">Core Capabilities &amp; Projects</h2>
+      <ul class="skills-row" aria-label="Stack and craft">
+        <li class="skill-tag">Kotlin</li>
+        <li class="skill-tag">Jetpack Compose</li>
+        <li class="skill-tag">MVI / UDF</li>
+        <li class="skill-tag">CI/CD &amp; TDD</li>
+        <li class="skill-tag">Enterprise SDKs</li>
+        <li class="skill-tag">GraphQL / REST</li>
+        <li class="skill-tag">Ktor</li>
+        <li class="skill-tag">Spec-Driven Development</li>
+        <li class="skill-tag">On-Device SLMs (Gemini Nano)</li>
+      </ul>
+      <p class="projects-copy">
+        <strong>Selected Projects &amp; Community:</strong> <strong>VoxTally</strong> (on-device
+        Gemini Nano voice state engine), <strong>KindredClip</strong> (web-first MVI + LiveKit),
+        Conference Speaker (<strong>360|AnDev</strong>, <strong>Chicago Roboto</strong>,
+        <strong>Full Stack Toronto</strong>), <strong>Eagle Scout</strong>.
+      </p>
+    </section>
+  </article>
 </BaseLayout>

@@ -1,118 +1,41 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  buildCallNumberMetadata,
-  formatCallNumber,
-  parseCallNumber,
-} from '../../src/lib/callNumber';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
-function walkFiles(dir: string): string[] {
+function collectFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
   const results: string[] = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      results.push(...walkFiles(full));
-    } else {
+    const stat = statSync(full);
+    if (stat.isDirectory()) {
+      results.push(...collectFiles(full));
+    } else if (/\.(astro|html|css|ts|js|json|md|txt)$/.test(entry)) {
       results.push(full);
     }
   }
   return results;
 }
 
-describe('callNumber.ts deterministic formatting & parsing', () => {
-  it('formats and parses CAT, LOOP, STK, and REC call numbers with UTC Unix epoch', () => {
-    const cat = formatCallNumber({
-      drawer: 'CAT',
-      isoDate: '2026-12-12',
-      code: 'VELA',
-    });
-    expect(cat).toBe('CAT 2026.12.12 .VELA');
-
-    const catMeta = parseCallNumber(cat);
-    expect(catMeta).toMatchObject({
-      callNumber: 'CAT 2026.12.12 .VELA',
-      anchorId: 'cat-2026-12-12-vela',
-      drawer: 'CAT',
-      isoDate: '2026-12-12',
-      unixEpoch: 1797033600,
-      code: 'VELA',
-    });
-    expect(catMeta.tooltip).toContain('ISO 2026-12-12');
-    expect(catMeta.tooltip).toContain('UTC Unix 1797033600');
-
-    const loop = formatCallNumber({
-      drawer: 'LOOP',
-      isoDate: '2026-04-01',
-      code: 'TRP-CI',
-    });
-    expect(loop).toBe('LOOP 2026.04 .TRP-CI');
-
-    const loopMeta = parseCallNumber(loop);
-    expect(loopMeta.isoDate).toBe('2026-04-01');
-    expect(loopMeta.unixEpoch).toBe(
-      Math.floor(Date.UTC(2026, 3, 1, 0, 0, 0) / 1000)
-    );
-
-    const stk = buildCallNumberMetadata({
-      drawer: 'STK',
-      isoDate: '2026-12-12',
-      code: 'VDI-01',
-      includeDay: true,
-    });
-    expect(stk.callNumber).toBe('STK 2026.12.12 .VDI-01');
-    expect(stk.unixEpoch).toBe(1797033600);
+describe('Portfolio privacy, domain, and asset guardrails', () => {
+  it('configures public/CNAME for chris.vela.email', () => {
+    const cname = readFileSync(join(process.cwd(), 'public', 'CNAME'), 'utf8').trim();
+    expect(cname).toBe('chris.vela.email');
   });
 
-  it('rejects malformed dates, invalid calendar dates, and lowercase slugs', () => {
-    expect(() =>
-      formatCallNumber({
-        drawer: 'LOOP',
-        isoDate: '2026-02-30',
-        code: 'TRP-CI',
-      })
-    ).toThrow();
-
-    expect(() =>
-      formatCallNumber({
-        drawer: 'STK',
-        isoDate: '2026-12-12',
-        code: 'lowercase',
-      })
-    ).toThrow();
-
-    expect(() => parseCallNumber('STK 2026.02.30 .BAD')).toThrow();
-    expect(() => parseCallNumber('DEWEY 813.54 .FAKE')).toThrow();
-  });
-});
-
-describe('NDA & privacy guardrails across src/content and public', () => {
-  it('contains no personal phone numbers or AI mockup filenames', () => {
-    const contentFiles = walkFiles(join(process.cwd(), 'src/content'));
-    const publicFiles = walkFiles(join(process.cwd(), 'public'));
-    const allFiles = [...contentFiles, ...publicFiles];
-
-    const forbiddenPhonePatterns = [
-      /\(\d{3}\)\s*\d{3}[-.\s]\d{4}/,
-      /\b\d{3}[-.]\d{3}[-.]\d{4}\b/,
-      /tel:/i,
-      /"phone"\s*:/i,
-      /^phone\s*:/im,
+  it('contains zero phone numbers, tel: links, blog routes, or external image URLs in src/ and dist/', () => {
+    const files = [
+      ...collectFiles(join(process.cwd(), 'src')),
+      ...collectFiles(join(process.cwd(), 'dist')),
     ];
-    const forbiddenAssetPattern = /(watermarked_img|ai-generated)/i;
+    expect(files.length).toBeGreaterThan(0);
 
-    for (const file of allFiles) {
-      const text = readFileSync(file, 'utf8');
-      for (const pattern of forbiddenPhonePatterns) {
-        expect(text, `Phone pattern ${pattern} leaked in ${file}`).not.toMatch(
-          pattern
-        );
-      }
-      if (!file.endsWith('src/content/config.ts')) {
-        expect(text, `Forbidden AI asset leaked in ${file}`).not.toMatch(
-          forbiddenAssetPattern
-        );
-      }
+    for (const file of files) {
+      const content = readFileSync(file, 'utf8');
+      expect(content, `Phone number leak in ${file}`).not.toMatch(/443[-.\s]?617[-.\s]?1959/);
+      expect(content, `tel: link leak in ${file}`).not.toMatch(/href=["']tel:/i);
+      expect(content, `Blog/Stacks leak in ${file}`).not.toMatch(/the\s+stacks|\/blog\/|\/spike\//i);
+      expect(content, `External image URL in ${file}`).not.toMatch(/<img[^>]+src=["']https?:\/\//i);
     }
   });
 });

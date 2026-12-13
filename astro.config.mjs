@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   output: 'static',
-  site: process.env.SITE_URL || 'https://thechrisvela.github.io',
+  site: process.env.SITE_URL || 'https://chris.vela.email',
   base: process.env.BASE_PATH || '/',
   vite: {
     plugins: [tailwindcss()],
